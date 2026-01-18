@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RLM Showcase - Recursive Language Models</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-slate-100">
+    <div class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="border-b border-slate-700 bg-slate-800/50 backdrop-blur-sm sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-3xl font-bold bg-gradient-to-r from-teal-400 to-blue-500 bg-clip-text text-transparent">
+                            RLM Showcase
+                        </h1>
+                        <p class="text-sm text-slate-400 mt-1">Recursive Language Models - Process Unlimited Context</p>
+                    </div>
+                    <div class="hidden md:flex items-center gap-4">
+                        <div class="px-4 py-2 bg-slate-700/50 rounded-lg border border-slate-600">
+                            <p class="text-xs text-slate-400">Status</p>
+                            <p id="api-status" class="text-sm font-mono text-teal-400">✓ Ready</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main -->
+        <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Input -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- API Configuration -->
+                    <div class="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+                        <label class="block text-sm font-semibold text-slate-100 mb-3">🔑 Security</label>
+                        <input
+                            id="api-key-input"
+                            type="password"
+                            placeholder="Enter Internal API Key..."
+                            class="w-full bg-slate-900 border border-slate-600 rounded-lg p-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        />
+                        <p class="text-[10px] text-slate-500 mt-2">Required for backend authentication</p>
+                    </div>
+
+                    <!-- Document -->
+                    <div class="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+                        <label class="block text-sm font-semibold text-slate-100 mb-3">📄 Document</label>
+                        <textarea
+                            id="document-input"
+                            placeholder="Paste your document here (up to 10M tokens)..."
+                            class="w-full h-40 bg-slate-900 border border-slate-600 rounded-lg p-4 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500 resize-none"
+                        ></textarea>
+                        <div class="flex justify-between items-center mt-3">
+                            <p class="text-xs text-slate-400">
+                                <span id="doc-char-count">0</span> characters
+                            </p>
+                            <button onclick="clearDocument()" class="text-xs px-3 py-1 bg-slate-700 hover:bg-slate-600 rounded text-slate-300">Clear</button>
+                        </div>
+                    </div>
+
+                    <!-- Query -->
+                    <div class="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+                        <label class="block text-sm font-semibold text-slate-100 mb-3">❓ Your Question</label>
+                        <input
+                            id="query-input"
+                            type="text"
+                            placeholder="What would you like to know?"
+                            class="w-full bg-slate-900 border border-slate-600 rounded-lg p-4 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        />
+                    </div>
+
+                    <!-- Options -->
+                    <details class="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+                        <summary class="cursor-pointer font-semibold text-slate-100 text-sm">⚙️ Advanced Options</summary>
+                        <div class="mt-4 space-y-4">
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-2">Temperature</label>
+                                <input type="range" id="temperature-slider" min="0" max="20" value="7" class="w-full accent-teal-500"/>
+                                <p class="text-xs text-slate-400 mt-1">Current: <span id="temp-value">0.7</span></p>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-2">Max Tokens</label>
+                                <input type="number" id="max-tokens" value="2000" min="100" max="8000" class="w-full bg-slate-900 border border-slate-600 rounded px-3 py-2 text-slate-100 text-sm"/>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-2">Recursion Depth</label>
+                                <input type="number" id="recursion-depth" value="5" min="1" max="20" class="w-full bg-slate-900 border border-slate-600 rounded px-3 py-2 text-slate-100 text-sm"/>
+                            </div>
+                        </div>
+                    </details>
+
+                    <!-- Submit -->
+                    <button
+                        id="submit-btn"
+                        onclick="submitQuery()"
+                        class="w-full bg-gradient-to-r from-teal-500 to-blue-600 hover:from-teal-600 hover:to-blue-700 disabled:from-slate-600 disabled:to-slate-700 text-white font-semibold py-3 rounded-lg transition"
+                    >
+                        🚀 Process with RLM
+                    </button>
+                </div>
+
+                <!-- Stats -->
+                <div class="space-y-6">
+                    <div class="bg-gradient-to-br from-teal-900/30 to-blue-900/30 border border-teal-700/50 rounded-lg p-6">
+                        <h3 class="font-semibold text-teal-300 mb-3">🛡️ Security & Compliance</h3>
+                        <ul class="space-y-2 text-sm text-slate-300">
+                            <li>✓ OWASP Top 10 Hardened</li>
+                            <li>✓ API Key Protection</li>
+                            <li>✓ Input Sanitization</li>
+                            <li>✓ Rate Limiting Enabled</li>
+                            <li>✓ Professional Logging</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+                        <h3 class="font-semibold text-slate-100 text-sm mb-3">📊 Stats</h3>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Input tokens:</span>
+                                <span id="stat-input-tokens" class="font-mono text-teal-400">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Output tokens:</span>
+                                <span id="stat-output-tokens" class="font-mono text-teal-400">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Time:</span>
+                                <span id="stat-time" class="font-mono text-teal-400">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-green-900/20 border border-green-700/50 rounded-lg p-4">
+                        <p class="text-xs text-green-300 font-semibold">💚 $0 Cost</p>
+                        <p class="text-xs text-green-200 mt-1">Using free models</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Results -->
+        <section id="results-section" class="hidden bg-slate-800/30 border-t border-slate-700 py-8 mt-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-2xl font-bold text-slate-100 mb-6">📋 Answer</h2>
+                <div class="bg-slate-800/50 border border-slate-700 rounded-lg p-6">
+                    <div id="result-content" class="text-slate-300 text-sm leading-relaxed whitespace-pre-wrap"></div>
+                    <div class="mt-6 flex gap-3">
+                        <button onclick="copyToClipboard()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded text-sm">📋 Copy</button>
+                        <button onclick="downloadResult()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded text-sm">⬇️ Download</button>
+                        <button onclick="clearResults()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded text-sm">🗑️ Clear</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="border-t border-slate-700 bg-slate-800/30 py-6 text-center text-slate-400 text-sm">
+            <p>Based on: <a href="https://arxiv.org/abs/2512.24601" class="text-teal-400">MIT RLM Paper</a></p>
+        </footer>
+    </div>
+
+    <!-- Error Toast -->
+    <div id="error-toast" class="fixed bottom-4 right-4 max-w-md bg-red-900/80 border border-red-700 rounded-lg p-4 text-red-100 text-sm hidden">
+        <p id="error-message"></p>
+    </div>
+
+    <script>
+        const API_ENDPOINT = 'http://localhost:8000'; // Change for production
+
+        // Token counter
+        document.getElementById('document-input').addEventListener('input', (e) => {
+            document.getElementById('doc-char-count').textContent = e.target.value.length.toLocaleString();
+        });
+
+        // Temperature
+        document.getElementById('temperature-slider').addEventListener('input', (e) => {
+            document.getElementById('temp-value').textContent = (e.target.value / 10).toFixed(1);
+        });
+
+        function clearDocument() {
+            document.getElementById('document-input').value = '';
+            document.getElementById('doc-char-count').textContent = '0';
+        }
+
+        function clearResults() {
+            document.getElementById('results-section').classList.add('hidden');
+            document.getElementById('result-content').innerHTML = '';
+        }
+
+        function showError(message) {
+            const toast = document.getElementById('error-toast');
+            document.getElementById('error-message').textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 5000);
+        }
+
+        async function submitQuery() {
+            const docInput = document.getElementById('document-input').value.trim();
+            const queryInput = document.getElementById('query-input').value.trim();
+            const apiKey = document.getElementById('api-key-input').value.trim();
+
+            if (!docInput || !queryInput) {
+                showError('Please enter both document and query');
+                return;
+            }
+
+            if (!apiKey) {
+                showError('Internal API Key is required');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Processing...';
+
+            try {
+                const response = await fetch(`${API_ENDPOINT}/api/rlm/process`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        document: docInput,
+                        query: queryInput,
+                        temperature: parseFloat(document.getElementById('temp-value').textContent),
+                        maxTokens: parseInt(document.getElementById('max-tokens').value),
+                        recursionDepth: parseInt(document.getElementById('recursion-depth').value)
+                    })
+                });
+
+                if (!response.ok) {
+                    const errData = await response.json();
+                    throw new Error(errData.detail || `API error: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                document.getElementById('stat-input-tokens').textContent = (data.stats?.inputTokens || 0).toLocaleString();
+                document.getElementById('stat-output-tokens').textContent = (data.stats?.outputTokens || 0).toLocaleString();
+                document.getElementById('stat-time').textContent = `${(data.stats?.executionTime / 1000).toFixed(2)}s`;
+
+                document.getElementById('result-content').textContent = data.answer || data.content || 'No answer';
+                document.getElementById('results-section').classList.remove('hidden');
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+
+            } catch (error) {
+                showError(error.message || 'Processing failed');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '🚀 Process with Professional RLM';
+            }
+        }
+
+        function copyToClipboard() {
+            const content = document.getElementById('result-content').textContent;
+            navigator.clipboard.writeText(content).then(() => {
+                const btn = event.target;
+                btn.textContent = '✅ Copied';
+                setTimeout(() => btn.textContent = '📋 Copy', 2000);
+            });
+        }
+
+        function downloadResult() {
+            const content = document.getElementById('result-content').textContent;
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rlm-result-${new Date().toISOString().split('T')[0]}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>

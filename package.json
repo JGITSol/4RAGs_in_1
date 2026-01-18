@@ -1,0 +1,19 @@
+{
+  "name": "4rags-in-1",
+  "version": "1.0.0",
+  "description": "Multi-RAG & RLM Comparison Dashboard",
+  "main": "index.html",
+  "scripts": {
+    "start": "python serve_all.py",
+    "serve": "python serve_all.py",
+    "test": "pytest newe/test_security.py"
+  },
+  "keywords": [
+    "rag",
+    "rlm",
+    "ai",
+    "dashboard"
+  ],
+  "author": "",
+  "license": "ISC"
+}

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Hub - Multi-Model Comparison Dashboard</title>
+    <!-- Use a robust CSS link to avoid CDN warnings -->
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .glass {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+        }
+
+        .border-gradient {
+            border-image: linear-gradient(to right, #2dd4bf, #3b82f6) 1;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+
+<body class="bg-[#0b0f19] text-slate-200 min-h-screen overflow-x-hidden">
+
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-50 glass border-b border-slate-800 px-6 py-4">
+        <div class="max-w-[1600px] mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 bg-gradient-to-tr from-teal-400 to-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-teal-500/20">
+                    <span class="text-white font-bold text-xl">4</span>
+                </div>
+                <div>
+                    <h1
+                        class="text-xl font-bold bg-gradient-to-r from-teal-300 to-blue-400 bg-clip-text text-transparent">
+                        RAG Solutions Hub</h1>
+                    <p class="text-[10px] text-slate-500 uppercase tracking-widest font-semibold">Central Performance
+                        Dashboard</p>
+                </div>
+            </div>
+            <form onsubmit="return false;" class="flex items-center gap-4">
+                <div class="px-3 py-1.5 bg-slate-800/50 border border-slate-700 rounded-lg flex items-center gap-2">
+                    <span class="w-2 h-2 bg-teal-500 rounded-full animate-pulse"></span>
+                    <span class="text-xs font-mono text-teal-400" id="global-status">Systems Ready</span>
+                </div>
+                <input id="master-api-key" name="api-key" type="password" placeholder="Master Internal API Key"
+                    autocomplete="current-password"
+                    class="bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/50 transition-all w-48" />
+            </form>
+        </div>
+    </nav>
+
+    <main class="max-w-[1600px] mx-auto px-6 py-8">
+
+        <!-- Master Control Panel -->
+        <section class="grid grid-cols-1 xl:grid-cols-4 gap-8 mb-8">
+            <div class="xl:col-span-3 space-y-6">
+                <!-- Document Input -->
+                <div class="bg-slate-800/30 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                    <div class="flex justify-between items-center mb-4">
+                        <label class="text-sm font-semibold flex items-center gap-2 text-slate-300">
+                            <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                                </path>
+                            </svg>
+                            Collective Document
+                        </label>
+                        <span class="text-[10px] font-mono text-slate-500 uppercase" id="char-counter">0 chars</span>
+                    </div>
+                    <textarea id="document-input" placeholder="Paste your central dataset here for comparison..."
+                        class="w-full h-48 bg-slate-900/50 border border-slate-700/50 rounded-xl p-4 text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-teal-500/30 resize-none transition-all"></textarea>
+                </div>
+
+                <!-- Query Input -->
+                <div class="bg-slate-800/30 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                    <label class="text-sm font-semibold block mb-4 flex items-center gap-2 text-slate-300">
+                        <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                            </path>
+                        </svg>
+                        Global Query
+                    </label>
+                    <div class="relative">
+                        <input id="query-input" type="text"
+                            placeholder="Ask a question to see how different architectures respond..."
+                            class="w-full bg-slate-900/50 border border-slate-700/50 rounded-xl px-4 py-4 pr-32 text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all font-medium" />
+                        <button onclick="runComparison()" id="run-all-btn"
+                            class="absolute right-2 top-2 bottom-2 px-6 bg-gradient-to-r from-teal-500 to-blue-600 hover:from-teal-600 hover:to-blue-700 text-white font-bold rounded-lg transition-all shadow-lg shadow-blue-500/20 active:scale-95 flex items-center gap-2">
+                            <span>EXECUTE</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Configuration Sidebar -->
+            <div class="bg-slate-800/20 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+                <h3
+                    class="text-xs font-bold text-slate-400 uppercase tracking-widest border-b border-slate-700/50 pb-2">
+                    Global Config</h3>
+
+                <div>
+                    <label class="text-[10px] text-slate-500 uppercase font-bold mb-2 block">Comparison Target</label>
+                    <select id="rag-solution-select"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-300 focus:outline-none">
+                        <option value="8001">BriefContext RAG (Solution 1)</option>
+                        <option value="8002">Contextual Retrieval (Solution 2)</option>
+                        <option value="8003">Self-Route RAG (Solution 3)</option>
+                    </select>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] text-slate-500 uppercase font-bold">Temperature</span>
+                        <span class="text-xs font-mono text-teal-400" id="temp-display">0.7</span>
+                    </div>
+                    <input type="range" id="global-temp" min="0" max="20" value="7"
+                        class="w-full accent-teal-500 opacity-50 hover:opacity-100 transition-opacity">
+                </div>
+
+                <div class="p-4 bg-teal-950/20 border border-teal-800/30 rounded-xl">
+                    <h4 class="text-xs font-bold text-teal-400 mb-1 leading-tight">Industry Standard Mode</h4>
+                    <p class="text-[10px] text-teal-600 leading-snug">All requests are hardened via OWASP Top 10
+                        protocols.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Comparison Grid -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+            <!-- Professional RLM (Left) -->
+            <div class="flex flex-col gap-4">
+                <div class="flex justify-between items-center px-2">
+                    <h2 class="text-lg font-bold flex items-center gap-2">
+                        <span class="w-2 h-6 bg-teal-500 rounded-full"></span>
+                        Professional RLM
+                    </h2>
+                    <span
+                        class="px-2 py-0.5 bg-teal-900/40 text-teal-400 text-[10px] font-bold rounded uppercase border border-teal-800/50">Hardened</span>
+                </div>
+
+                <div class="bg-slate-800/40 border border-slate-800 rounded-2xl overflow-hidden flex-1 shadow-2xl">
+                    <div class="p-6 h-[500px] overflow-y-auto" id="rlm-results">
+                        <div class="h-full flex flex-col items-center justify-center text-slate-600 text-center px-12">
+                            <svg class="w-12 h-12 mb-4 opacity-20" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                    d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
+                                </path>
+                            </svg>
+                            <p class="text-sm">Awaiting execution...</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-900/80 p-4 border-t border-slate-800 grid grid-cols-3 gap-4">
+                        <div class="text-center">
+                            <p class="text-[9px] text-slate-500 uppercase font-bold mb-1">Execution</p>
+                            <p class="text-xs font-mono text-teal-400" id="rlm-stat-time">-</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-[9px] text-slate-500 uppercase font-bold mb-1">Tokens</p>
+                            <p class="text-xs font-mono text-teal-400" id="rlm-stat-tokens">-</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-[9px] text-slate-500 uppercase font-bold mb-1">Recursion</p>
+                            <p class="text-xs font-mono text-teal-400" id="rlm-stat-calls">-</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced RAG (Right) -->
+            <div class="flex flex-col gap-4">
+                <div class="flex justify-between items-center px-2">
+                    <h2 class="text-lg font-bold flex items-center gap-2">
+                        <span class="w-2 h-6 bg-blue-500 rounded-full"></span>
+                        Selected RAG Solution
+                    </h2>
+                    <span
+                        class="px-2 py-0.5 bg-blue-900/40 text-blue-400 text-[10px] font-bold rounded uppercase border border-blue-800/50">Experimental</span>
+                </div>
+
+                <div class="bg-slate-800/40 border border-slate-800 rounded-2xl overflow-hidden flex-1 shadow-2xl">
+                    <div class="p-6 h-[500px] overflow-y-auto" id="rag-results">
+                        <div class="h-full flex flex-col items-center justify-center text-slate-600 text-center px-12">
+                            <svg class="w-12 h-12 mb-4 opacity-20" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                    d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4">
+                                </path>
+                            </svg>
+                            <p class="text-sm">Awaiting execution...</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-900/80 p-4 border-t border-slate-800 grid grid-cols-3 gap-4">
+                        <div class="text-center">
+                            <p class="text-[9px] text-slate-500 uppercase font-bold mb-1">Execution</p>
+                            <p class="text-xs font-mono text-blue-400" id="rag-stat-time">-</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-[9px] text-slate-500 uppercase font-bold mb-1">Tokens</p>
+                            <p class="text-xs font-mono text-blue-400" id="rag-stat-tokens">-</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-[9px] text-slate-500 uppercase font-bold mb-1">Method</p>
+                            <p class="text-xs font-mono text-blue-400 truncate px-2" id="rag-stat-method">-</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        const RLM_PORT = 8000;
+        const RAG_BASE_URL = 'http://127.0.0.1';
+
+        // Update char counter
+        document.getElementById('document-input').addEventListener('input', (e) => {
+            document.getElementById('char-counter').textContent = `${e.target.value.length.toLocaleString()} chars`;
+        });
+
+        // Update temp display
+        document.getElementById('global-temp').addEventListener('input', (e) => {
+            document.getElementById('temp-display').textContent = (e.target.value / 10).toFixed(1);
+        });
+
+        async function apiRequest(port, endpoint, payload, auth = null) {
+            const headers = { 'Content-Type': 'application/json' };
+            if (auth) headers['Authorization'] = `Bearer ${auth}`;
+
+            try {
+                const start = Date.now();
+                const response = await fetch(`http://127.0.0.1:${port}${endpoint}`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const err = await response.json();
+                    throw new Error(err.detail || `Server Error (${response.status})`);
+                }
+
+                return await response.json();
+            } catch (err) {
+                console.error(`Error on port ${port}:`, err);
+                throw err;
+            }
+        }
+
+        function createResultHtml(content, title, colorClass) {
+            return `
+                <div class="space-y-4">
+                    <p class="text-sm leading-relaxed text-slate-300 whitespace-pre-wrap">${content}</p>
+                </div>
+            `;
+        }
+
+        async function runComparison() {
+            const documentText = document.getElementById('document-input').value.trim();
+            const queryText = document.getElementById('query-input').value.trim();
+            const apiKey = document.getElementById('master-api-key').value.trim();
+            const ragPort = document.getElementById('rag-solution-select').value;
+            const temperature = parseFloat(document.getElementById('temp-display').textContent);
+
+            if (!documentText || !queryText) {
+                alert("Please provide both context and a query.");
+                return;
+            }
+
+            if (!apiKey) {
+                alert("Master API Key required for Professional RLM.");
+                return;
+            }
+
+            const btn = document.getElementById('run-all-btn');
+            const rlmPanel = document.getElementById('rlm-results');
+            const ragPanel = document.getElementById('rag-results');
+
+            btn.disabled = true;
+            btn.innerHTML = `<span>PROCESSING</span> <div class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>`;
+
+            // Reset UI
+            rlmPanel.innerHTML = '<div class="h-full flex items-center justify-center"><div class="text-teal-500 font-mono animate-pulse">RLM ANALYZING...</div></div>';
+            ragPanel.innerHTML = '<div class="h-full flex items-center justify-center"><div class="text-blue-500 font-mono animate-pulse">RAG PROCESSING...</div></div>';
+
+            // Payloads
+            const rlmPayload = {
+                document: documentText,
+                query: queryText,
+                temperature: temperature,
+                maxTokens: 1000,
+                recursionDepth: 5
+            };
+
+            const ragEndpoint = ragPort === '8001' ? '/api/rag/brief' :
+                ragPort === '8002' ? '/api/rag/contextual' :
+                    '/api/rag/self-route';
+
+            const ragPayload = {
+                document: documentText,
+                query: queryText,
+                temperature: temperature,
+                maxTokens: 1000
+            };
+
+            // Run in parallel
+            try {
+                const [rlmRes, ragRes] = await Promise.allSettled([
+                    apiRequest(RLM_PORT, '/api/rlm/process', rlmPayload, apiKey),
+                    apiRequest(ragPort, ragEndpoint, ragPayload)
+                ]);
+
+                // Handle RLM
+                if (rlmRes.status === 'fulfilled') {
+                    const data = rlmRes.value;
+                    rlmPanel.innerHTML = createResultHtml(data.answer, "Professional RLM", "teal");
+                    document.getElementById('rlm-stat-time').textContent = `${(data.stats.executionTime / 1000).toFixed(2)}s`;
+                    document.getElementById('rlm-stat-tokens').textContent = data.stats.inputTokens + data.stats.outputTokens;
+                    document.getElementById('rlm-stat-calls').textContent = data.stats.recursiveCalls;
+                } else {
+                    rlmPanel.innerHTML = `<div class="p-4 bg-red-900/20 border border-red-800 rounded text-red-400 text-xs">${rlmRes.reason.message}</div>`;
+                }
+
+                // Handle RAG
+                if (ragRes.status === 'fulfilled') {
+                    const data = ragRes.value;
+                    ragPanel.innerHTML = createResultHtml(data.answer, "RAG Solution", "blue");
+                    document.getElementById('rag-stat-time').textContent = `${data.stats?.execution_time || data.stats?.total_execution_time || '-'}s`;
+                    document.getElementById('rag-stat-tokens').textContent = (data.stats?.input_tokens || 0) + (data.stats?.output_tokens || 0);
+                    document.getElementById('rag-stat-method').textContent = data.method || data.routing?.model_selected || '-';
+                } else {
+                    ragPanel.innerHTML = `<div class="p-4 bg-red-900/20 border border-red-800 rounded text-red-400 text-xs">${ragRes.reason.message}</div>`;
+                }
+
+            } catch (err) {
+                console.error("Critical Failure:", err);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<span>EXECUTE</span> <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>`;
+            }
+        }
+    </script>
+</body>
+
+</html>

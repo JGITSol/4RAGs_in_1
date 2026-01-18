@@ -1,0 +1,11 @@
+# environment variables
+
+*.env
+
+# virtual environment
+
+*.venv
+.venv/
+
+# logs
+*.log
