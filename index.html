@@ -249,7 +249,12 @@
 
     <script>
         const RLM_PORT = 8000;
-        const RAG_BASE_URL = 'http://127.0.0.1';
+        const RAG_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+            ? 'http://127.0.0.1'
+            : ''; // Use relative paths for production workers/pages interaction
+
+        // Production API Gateway (Cloudflare Worker)
+        const PROD_API_URL = 'https://rag-hub-api.jedrz.workers.dev'; // Placeholder for user to update
 
         // Update char counter
         document.getElementById('document-input').addEventListener('input', (e) => {
@@ -262,12 +267,14 @@
         });
 
         async function apiRequest(port, endpoint, payload, auth = null) {
+            const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+            const baseUrl = isLocal ? `http://127.0.0.1:${port}` : PROD_API_URL;
             const headers = { 'Content-Type': 'application/json' };
             if (auth) headers['Authorization'] = `Bearer ${auth}`;
 
             try {
                 const start = Date.now();
-                const response = await fetch(`http://127.0.0.1:${port}${endpoint}`, {
+                const response = await fetch(`${baseUrl}${endpoint}`, {
                     method: 'POST',
                     headers,
                     body: JSON.stringify(payload)

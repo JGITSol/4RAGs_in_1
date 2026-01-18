@@ -1,0 +1,4 @@
+[pages]
+name = "rag-solutions-hub"
+build_command = ""
+build_output_directory = "."
